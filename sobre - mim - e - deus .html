@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sobre Mim e Deus</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #F5F1EB;
+  color: #3E2C23;
+}
+
+header {
+  padding: 60px 30px;
+  text-align: center;
+}
+
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+}
+
+header p {
+  color: #6B4F3F;
+}
+
+section {
+  background: #E6DCCF;
+  margin: 20px;
+  padding: 26px;
+  border-radius: 26px;
+}
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  color: #6B4F3F;
+}
+
+input, textarea, select {
+  width: 100%;
+  border: none;
+  border-radius: 18px;
+  padding: 16px;
+  background: #F5F1EB;
+  margin-top: 12px;
+  font-family: 'Poppins';
+  font-size: 14px;
+}
+
+textarea { min-height: 110px; resize: vertical; }
+
+button {
+  margin: 30px;
+  width: calc(100% - 60px);
+  padding: 18px;
+  border-radius: 40px;
+  border: none;
+  background: #6B4F3F;
+  color: #F5F1EB;
+  font-size: 16px;
+}
+
+.memory {
+  background: #F5F1EB;
+  padding: 22px;
+  border-radius: 22px;
+  margin-bottom: 20px;
+}
+
+.memory img {
+  width: 100%;
+  border-radius: 18px;
+  margin-top: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Sobre Mim e Deus</h1>
+  <p>Um memorial da minha caminhada com Deus 🤎</p>
+</header>
+
+<section>
+  <h2>👤 Meu Perfil</h2>
+  <input id="nome" placeholder="Meu nome">
+  <input id="igreja" placeholder="Minha igreja">
+  <input id="batismo" placeholder="Data do batismo">
+  <textarea id="quemSou" placeholder="Quem sou eu em Deus hoje..."></textarea>
+  <button onclick="salvarPerfil()">Salvar perfil</button>
+</section>
+
+<section>
+  <h2>🌿 Pós-culto</h2>
+  <textarea id="posCulto" placeholder="Como foi esse culto para mim..."></textarea>
+</section>
+
+<section>
+  <h2>✨ O que aconteceu hoje</h2>
+  <textarea id="aconteceu" placeholder="Ex: Hoje fui batizado / Meu pai aceitou Jesus / Voltei para a igreja..."></textarea>
+</section>
+
+<section>
+  <h2>🔥 Testemunho / Resposta de oração</h2>
+  <textarea id="testemunho" placeholder="Algo que Deus respondeu, confirmou ou começou hoje..."></textarea>
+</section>
+
+<section>
+  <h2>📖 Palavra, versículo ou frase</h2>
+  <input id="palavra" placeholder="Versículo, frase do pastor ou algo que marcou">
+</section>
+
+<section>
+  <h2>🌱 Decisão ou atitude</h2>
+  <textarea id="decisao" placeholder="Algo que decidi viver a partir de hoje"></textarea>
+</section>
+
+<section>
+  <h2>📸 Memória visual</h2>
+  <input type="file" id="foto" accept="image/*">
+</section>
+
+<button onclick="salvarMemoria()">Guardar esse dia 🤎</button>
+
+<section>
+  <h2>✨ Minhas Memórias</h2>
+  <div id="listaMemorias"></div>
+</section>
+
+<script>
+let perfil = JSON.parse(localStorage.getItem("perfil")) || {};
+let memorias = JSON.parse(localStorage.getItem("memorias")) || [];
+
+function salvarPerfil() {
+  perfil = {
+    nome: nome.value,
+    igreja: igreja.value,
+    batismo: batismo.value,
+    quemSou: quemSou.value
+  };
+  localStorage.setItem("perfil", JSON.stringify(perfil));
+  alert("Perfil salvo 🤎");
+}
+
+function salvarMemoria() {
+  const file = foto.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => adicionarMemoria(reader.result);
+    reader.readAsDataURL(file);
+  } else {
+    adicionarMemoria(null);
+  }
+}
+
+function adicionarMemoria(imagem) {
+  memorias.unshift({
+    data: new Date().toLocaleDateString(),
+    posCulto: posCulto.value,
+    aconteceu: aconteceu.value,
+    testemunho: testemunho.value,
+    palavra: palavra.value,
+    decisao: decisao.value,
+    imagem
+  });
+
+  localStorage.setItem("memorias", JSON.stringify(memorias));
+  limparCampos();
+  renderizar();
+}
+
+function limparCampos() {
+  posCulto.value = "";
+  aconteceu.value = "";
+  testemunho.value = "";
+  palavra.value = "";
+  decisao.value = "";
+  foto.value = "";
+}
+
+function renderizar() {
+  listaMemorias.innerHTML = "";
+  memorias.forEach(m => {
+    listaMemorias.innerHTML += `
+      <div class="memory">
+        <strong>${m.data}</strong>
+        ${m.posCulto ? `<p><b>Pós-culto:</b> ${m.posCulto}</p>` : ""}
+        ${m.aconteceu ? `<p><b>Aconteceu:</b> ${m.aconteceu}</p>` : ""}
+        ${m.testemunho ? `<p><b>Testemunho:</b> ${m.testemunho}</p>` : ""}
+        ${m.palavra ? `<p><b>Palavra:</b> ${m.palavra}</p>` : ""}
+        ${m.decisao ? `<p><b>Decisão:</b> ${m.decisao}</p>` : ""}
+        ${m.imagem ? `<img src="${m.imagem}">` : ""}
+      </div>
+    `;
+  });
+}
+renderizar();
+</script>
+
+</body>
+</html>
